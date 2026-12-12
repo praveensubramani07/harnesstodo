@@ -44,6 +44,20 @@ A modern, efficient task management tool designed to streamline your daily workf
 
 Open your browser and navigate to `http://localhost:3000` to start using the application.
 
+## 🧪 Testing
+
+### Test Case: Empty State
+
+**Scenario**: Verify the UI displays correctly when no tasks are present.
+
+**Steps**:
+1. Launch the application.
+2. Ensure the task list is empty.
+
+**Expected Result**:
+- The UI should display a "No tasks available" message or placeholder.
+- The "Add Task" button should remain visible and functional.
+
 ## 🤝 Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
