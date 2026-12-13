@@ -29,7 +29,7 @@ def checkout():
             batch = i + 1
             end = min(i + batch_size, cart_size)
             # Simulate processing the batch
-            pass
+            print(f"Processing batch {batch} (items {i+1}-{end})")
         return jsonify({"status": "success", "message": f"Checkout processed {cart_size} items in batches"})
     return jsonify({"status": "success", "message": "Checkout successful"})
 
