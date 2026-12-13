@@ -15,6 +15,10 @@ def main():
     button = tk.Button(root, text="Click Me", command=on_button_click)
     button.pack(pady=10)
 
+    # Initialize and pack the Calculator
+    calc = Calculator(root)
+    calc.pack(fill=tk.BOTH, expand=True)
+
     root.mainloop()
 
 if __name__ == "__main__":
