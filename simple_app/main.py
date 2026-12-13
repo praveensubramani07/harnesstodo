@@ -1,20 +1,12 @@
-import tkinter as tk
-
-def on_button_click():
-    label.config(text="Button Clicked!")
-
-def main():
-    root = tk.Tk()
-    root.title("Simple App")
-    root.geometry("300x200")
-
-    label = tk.Label(root, text="Hello, World!")
-    label.pack(pady=20)
-
-    button = tk.Button(root, text="Click Me", command=on_button_click)
-    button.pack(pady=10)
-
-    root.mainloop()
+def checkout(cart):
+    if len(cart) > 50:
+        raise ValueError("Cart size exceeds limit")
+    return f"Checkout successful for {len(cart)} items"
 
 if __name__ == "__main__":
-    main()
+    # Example usage
+    cart = list(range(51))
+    try:
+        print(checkout(cart))
+    except ValueError as e:
+        print(f"Error: {e}")
