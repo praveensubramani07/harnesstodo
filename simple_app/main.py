@@ -1,11 +1,13 @@
 import tkinter as tk
 
+VERSION = "1.0.0"
+
 def on_button_click():
     label.config(text="Button Clicked!")
 
 def main():
     root = tk.Tk()
-    root.title("Simple App")
+    root.title(f"Simple App - {VERSION}")
     root.geometry("300x200")
 
     label = tk.Label(root, text="Hello, World!")
