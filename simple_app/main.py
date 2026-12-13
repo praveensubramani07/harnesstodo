@@ -3,6 +3,9 @@ import tkinter as tk
 def on_button_click():
     label.config(text="Button Clicked!")
 
+def on_key_press(event):
+    label.config(text="Key Pressed!")
+
 def main():
     root = tk.Tk()
     root.title("Simple App")
@@ -13,6 +16,8 @@ def main():
 
     button = tk.Button(root, text="Click Me", command=on_button_click)
     button.pack(pady=10)
+
+    root.bind("<Key>", on_key_press)
 
     root.mainloop()
 
