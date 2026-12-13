@@ -1,18 +1,37 @@
 import tkinter as tk
 
-def on_button_click():
-    label.config(text="Button Clicked!")
+def add_task():
+    task = entry.get()
+    if task:
+        tasks_list.insert(tk.END, task)
+        entry.delete(0, tk.END)
+
+def delete_task():
+    selection = tasks_list.curselection()
+    if selection:
+        tasks_list.delete(selection[0])
 
 def main():
+    global tasks_list, entry
     root = tk.Tk()
-    root.title("Simple App")
-    root.geometry("300x200")
+    root.title("Simple Todo App")
+    root.geometry("400x300")
 
-    label = tk.Label(root, text="Hello, World!")
-    label.pack(pady=20)
+    # Task List
+    tasks_list = tk.Listbox(root, width=40, height=10)
+    tasks_list.pack(pady=10)
 
-    button = tk.Button(root, text="Click Me", command=on_button_click)
-    button.pack(pady=10)
+    # Input Entry
+    entry = tk.Entry(root, width=40)
+    entry.pack(pady=5)
+
+    # Add Button
+    add_button = tk.Button(root, text="Add Task", command=add_task)
+    add_button.pack(pady=5)
+
+    # Delete Button
+    delete_button = tk.Button(root, text="Delete Task", command=delete_task)
+    delete_button.pack(pady=5)
 
     root.mainloop()
 
