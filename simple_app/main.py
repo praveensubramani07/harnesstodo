@@ -1,20 +1,42 @@
-import tkinter as tk
+from flask import Flask, request, jsonify
+from flask_cors import CORS
 
-def on_button_click():
-    label.config(text="Button Clicked!")
+app = Flask(__name__)
+CORS(app)
 
-def main():
-    root = tk.Tk()
-    root.title("Simple App")
-    root.geometry("300x200")
+# In-memory storage for todos
+todos = []
 
-    label = tk.Label(root, text="Hello, World!")
-    label.pack(pady=20)
+@app.route('/api/todos', methods=['GET'])
+def get_todos():
+    return jsonify(todos), 200
 
-    button = tk.Button(root, text="Click Me", command=on_button_click)
-    button.pack(pady=10)
+@app.route('/api/todos', methods=['POST'])
+def create_todo():
+    data = request.get_json()
+    if not data or 'title' not in data:
+        return jsonify({'error': 'Title is required'}), 400
+    
+    new_todo = {
+        'id': len(todos) + 1,
+        'title': data['title'],
+        'completed': False
+    }
+    todos.append(new_todo)
+    return jsonify(new_todo), 201
 
-    root.mainloop()
+@app.route('/api/todos/<int:todo_id>', methods=['PUT'])
+def update_todo(todo_id):
+    data = request.get_json()
+    if not data or 'completed' not in data:
+        return jsonify({'error': 'Completed status is required'}), 400
+    
+    for todo in todos:
+        if todo['id'] == todo_id:
+            todo['completed'] = data['completed']
+            return jsonify(todo), 200
+    
+    return jsonify({'error': 'Todo not found'}), 404
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    app.run(debug=True)
