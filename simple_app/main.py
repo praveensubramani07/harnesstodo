@@ -1,6 +1,18 @@
 import tkinter as tk
+from flask import Flask
 from simple_app.pages.todo import render_todo_page
 from simple_app.api import create_todo, delete_todo
+
+app = Flask(__name__)
+
+# Initialize Flask app
+@app.route('/')
+def home():
+    return "Welcome to the Simple App!"
+
+@app.route('/todos')
+def todo_page():
+    return render_todo_page()
 
 def on_button_click():
     label.config(text="Button Clicked!")
