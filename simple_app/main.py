@@ -1,20 +1,35 @@
-import tkinter as tk
+from flask import Flask, jsonify, request
+from flask_cors import CORS
 
-def on_button_click():
-    label.config(text="Button Clicked!")
+app = Flask(__name__)
+CORS(app)
 
-def main():
-    root = tk.Tk()
-    root.title("Simple App")
-    root.geometry("300x200")
+# In-memory storage for todos
+todos = []
 
-    label = tk.Label(root, text="Hello, World!")
-    label.pack(pady=20)
+@app.route('/api/todos', methods=['GET'])
+def get_todos():
+    """Retrieve the list of todo items."""
+    return jsonify(todos)
 
-    button = tk.Button(root, text="Click Me", command=on_button_click)
-    button.pack(pady=10)
+@app.route('/api/todos', methods=['POST'])
+def create_todo():
+    """Create a new todo item."""
+    data = request.get_json()
+    if not data or 'task' not in data:
+        return jsonify({'error': 'Invalid data'}), 400
+    
+    new_todo = {
+        'id': len(todos) + 1,
+        'task': data['task']
+    }
+    todos.append(new_todo)
+    return jsonify(new_todo), 201
 
-    root.mainloop()
+@app.route('/')
+def index():
+    """Serve the todo page."""
+    return app.send_static_file('index.html')
 
 if __name__ == "__main__":
-    main()
+    app.run(debug=True, port=5000)
