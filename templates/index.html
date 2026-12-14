@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; }
+        .todo-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #eee; }
+        .todo-item.completed span { text-decoration: line-through; color: #888; }
+        input[type="text"] { padding: 8px; width: 70%; }
+        button { padding: 8px 15px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>My Todo List</h1>
+    <div>
+        <input type="text" id="todoInput" placeholder="Add a new todo...">
+        <button onclick="addTodo()">Add</button>
+    </div>
+    <ul id="todoList"></ul>
+
+    <script>
+        function loadTodos() {
+            fetch('/api/todos')
+                .then(response => response.json())
+                .then(data => {
+                    const list = document.getElementById('todoList');
+                    list.innerHTML = '';
+                    data.forEach(todo => {
+                        const li = document.createElement('li');
+                        li.className = 'todo-item' + (todo.completed ? ' completed' : '');
+                        li.innerHTML = `
+                            <span>${todo.title}</span>
+                            <button onclick="toggleTodo(${todo.id})">${todo.completed ? 'Undo' : 'Complete'}</button>
+                        `;
+                        list.appendChild(li);
+                    });
+                });
+        }
+
+        function addTodo() {
+            const input = document.getElementById('todoInput');
+            const title = input.value;
+            if (!title) return;
+
+            fetch('/api/todos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title: title })
+            }).then(() => {
+                input.value = '';
+                loadTodos();
+            });
+        }
+
+        function toggleTodo(id) {
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                fetch(`/api/todos/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ completed: !todo.completed })
+                }).then(() => loadTodos());
+            }
+        }
+
+        // Load todos on page load
+        loadTodos();
+    </script>
+</body>
+</html>
