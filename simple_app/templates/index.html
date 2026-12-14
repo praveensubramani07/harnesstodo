@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 2rem auto; padding: 0 1rem; }
+        h1 { text-align: center; }
+        .todo-form { display: flex; gap: 10px; margin-bottom: 20px; }
+        input[type="text"] { flex: 1; padding: 8px; }
+        button { padding: 8px 16px; cursor: pointer; }
+        .todo-list { list-style: none; padding: 0; }
+        .todo-item { display: flex; align-items: center; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee; }
+        .todo-item.completed span { text-decoration: line-through; color: #888; }
+        .delete-btn { background: none; border: none; color: red; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Todo List</h1>
+    <div class="todo-form">
+        <input type="text" id="todoInput" placeholder="Enter a new todo">
+        <button onclick="addTodo()">Add Todo</button>
+    </div>
+    <ul id="todoList" class="todo-list"></ul>
+
+    <script>
+        const todoList = document.getElementById('todoList');
+        const todoInput = document.getElementById('todoInput');
+
+        // Load todos on page load
+        document.addEventListener('DOMContentLoaded', fetchTodos);
+
+        async function fetchTodos() {
+            try {
+                const response = await fetch('/api/todos');
+                const todos = await response.json();
+                renderTodos(todos);
+            } catch (error) {
+                console.error('Error fetching todos:', error);
+            }
+        }
+
+        async function addTodo() {
+            const title = todoInput.value.trim();
+            if (!title) return;
+
+            try {
+                const response = await fetch('/api/todos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title })
+                });
+                if (response.ok) {
+                    todoInput.value = '';
+                    fetchTodos();
+                }
+            } catch (error) {
+                console.error('Error adding todo:', error);
+            }
+        }
+
+        async function toggleTodo(id, completed) {
+            try {
+                const response = await fetch(`/api/todos/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ completed })
+                });
+                if (response.ok) {
+                    fetchTodos();
+                }
+            } catch (error) {
+                console.error('Error updating todo:', error);
+            }
+        }
+
+        function renderTodos(todos) {
+            todoList.innerHTML = '';
+            todos.forEach(todo => {
+                const li = document.createElement('li');
+                li.className = `todo-item ${todo.completed ? 'completed' : ''}`;
+                li.innerHTML = `
+                    <span onclick="toggleTodo(${todo.id}, ${!todo.completed})">${todo.title}</span>
+                    <button class="delete-btn" onclick="toggleTodo(${todo.id}, ${!todo.completed})">${todo.completed ? 'Undo' : 'Complete'}</button>
+                `;
+                todoList.appendChild(li);
+            });
+        }
+    </script>
+</body>
+</html>
