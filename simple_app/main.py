@@ -1,20 +1,10 @@
-import tkinter as tk
+from flask import Flask, redirect, url_for
 
-def on_button_click():
-    label.config(text="Button Clicked!")
+app = Flask(__name__)
 
-def main():
-    root = tk.Tk()
-    root.title("Simple App")
-    root.geometry("300x200")
+@app.route('/')
+def index():
+    return redirect(url_for('todo'))
 
-    label = tk.Label(root, text="Hello, World!")
-    label.pack(pady=20)
-
-    button = tk.Button(root, text="Click Me", command=on_button_click)
-    button.pack(pady=10)
-
-    root.mainloop()
-
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    app.run(debug=True)
