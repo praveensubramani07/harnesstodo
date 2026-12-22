@@ -5,28 +5,176 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Todo App</title>
     <style>
-        body { font-family: sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; }
-        h1 { text-align: center; }
-        form { display: flex; gap: 10px; margin-bottom: 20px; }
-        input[type="text"] { flex-grow: 1; padding: 8px; }
-        button { padding: 8px 16px; cursor: pointer; }
-        ul { list-style-type: none; padding: 0; }
-        li { padding: 10px; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center; }
-        .empty-message { text-align: center; color: #888; }
-        .loading { text-align: center; color: #666; }
-        .completed-text { text-decoration: line-through; color: #888; }
+        :root {
+            /* Modern Palette */
+            --primary-color: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --radius: 12px;
+            /* Soft shadows for depth without heavy borders */
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: 700;
+            font-size: 2rem;
+            margin-bottom: 32px;
+            color: var(--text-main);
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+        }
+
+        form {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        input[type="text"] {
+            flex-grow: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary-color);
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button[type="submit"] {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        button[type="submit"]:hover {
+            background-color: var(--primary-hover);
+        }
+
+        ul {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.2s;
+        }
+
+        li:last-child {
+            border-bottom: none;
+        }
+
+        li:hover {
+            background-color: #f1f5f9;
+        }
+
+        .task-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-grow: 1;
+        }
+
+        .task-text {
+            font-size: 1rem;
+            color: var(--text-main);
+        }
+
+        .task-text.completed {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            padding: 8px;
+            background-color: transparent;
+            color: var(--text-secondary);
+        }
+
+        .btn-icon:hover {
+            background-color: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .btn-delete:hover {
+            background-color: #fee2e2;
+            color: #ef4444;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 32px 0;
+            font-size: 0.95rem;
+        }
+
+        .loading {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 32px 0;
+            font-size: 0.95rem;
+        }
     </style>
 </head>
 <body>
     <h1>Todo List</h1>
-    <form id="todoForm">
-        <input type="text" id="taskInput" placeholder="Enter a new task" required>
-        <button type="submit">Add Task</button>
-    </form>
-    <div id="loadingIndicator" class="loading">Loading tasks...</div>
-    <ul id="todoList">
-        <li class="empty-message">No tasks yet. Add one above!</li>
-    </ul>
+    <div class="container">
+        <form id="todoForm">
+            <input type="text" id="taskInput" placeholder="Enter a new task" required>
+            <button type="submit">Add Task</button>
+        </form>
+        <div id="loadingIndicator" class="loading">Loading tasks...</div>
+        <ul id="todoList">
+            <li class="empty-message">No tasks yet. Add one above!</li>
+        </ul>
+    </div>
 
     <script>
         const STORAGE_KEY = 'todo_tasks';
@@ -109,18 +257,19 @@
                 const textSpan = document.createElement('span');
                 textSpan.textContent = task.text;
                 if (task.completed) {
-                    textSpan.classList.add('completed-text');
+                    textSpan.classList.add('completed');
                 }
                 
                 const actionsDiv = document.createElement('div');
-                actionsDiv.style.display = 'flex';
-                actionsDiv.style.gap = '5px';
+                actionsDiv.className = 'actions';
                 
                 const toggleBtn = document.createElement('button');
+                toggleBtn.className = 'btn-icon';
                 toggleBtn.textContent = task.completed ? 'Undo' : 'Done';
                 toggleBtn.onclick = () => toggleTask(task.id);
                 
                 const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'btn-icon btn-delete';
                 deleteBtn.textContent = 'Delete';
                 deleteBtn.onclick = () => deleteTask(task.id);
                 
