@@ -122,40 +122,7 @@
             color: var(--text-main);
         }
 
-        .task-text.completed {
-            text-decoration: line-through;
-            color: var(--text-secondary);
-        }
-
-        .actions {
-            display: flex;
-            gap: 8px;
-        }
-
-        .btn-icon {
-            padding: 8px;
-            background-color: transparent;
-            color: var(--text-secondary);
-        }
-
-        .btn-icon:hover {
-            background-color: #e2e8f0;
-            color: var(--text-main);
-        }
-
-        .btn-delete:hover {
-            background-color: #fee2e2;
-            color: #ef4444;
-        }
-
         .empty-message {
-            text-align: center;
-            color: var(--text-secondary);
-            padding: 32px 0;
-            font-size: 0.95rem;
-        }
-
-        .loading {
             text-align: center;
             color: var(--text-secondary);
             padding: 32px 0;
@@ -170,7 +137,6 @@
             <input type="text" id="taskInput" placeholder="Enter a new task" required>
             <button type="submit">Add Task</button>
         </form>
-        <div id="loadingIndicator" class="loading">Loading tasks...</div>
         <ul id="todoList">
             <li class="empty-message">No tasks yet. Add one above!</li>
         </ul>
@@ -181,7 +147,6 @@
         const todoForm = document.getElementById('todoForm');
         const taskInput = document.getElementById('taskInput');
         const todoList = document.getElementById('todoList');
-        const loadingIndicator = document.getElementById('loadingIndicator');
 
         // Initialize the app
         document.addEventListener('DOMContentLoaded', () => {
@@ -201,17 +166,12 @@
 
         // Load all tasks from localStorage
         function loadTasks() {
-            loadingIndicator.style.display = 'block';
-            todoList.style.display = 'none';
             try {
                 const tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
                 renderTasks(tasks);
             } catch (error) {
                 console.error('Error loading tasks:', error);
                 renderTasks([]);
-            } finally {
-                loadingIndicator.style.display = 'none';
-                todoList.style.display = 'block';
             }
         }
 
@@ -221,27 +181,6 @@
             tasks.push(task);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
             loadTasks();
-        }
-
-        // Delete a task
-        function deleteTask(id) {
-            if (!confirm('Are you sure you want to delete this task?')) return;
-            
-            let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-            tasks = tasks.filter(task => task.id !== id);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-            loadTasks();
-        }
-
-        // Toggle task completion
-        function toggleTask(id) {
-            let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-            const taskIndex = tasks.findIndex(task => task.id === id);
-            if (taskIndex !== -1) {
-                tasks[taskIndex].completed = !tasks[taskIndex].completed;
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-                loadTasks();
-            }
         }
 
         // Render tasks to the DOM
@@ -256,28 +195,8 @@
                 const li = document.createElement('li');
                 const textSpan = document.createElement('span');
                 textSpan.textContent = task.text;
-                if (task.completed) {
-                    textSpan.classList.add('completed');
-                }
-                
-                const actionsDiv = document.createElement('div');
-                actionsDiv.className = 'actions';
-                
-                const toggleBtn = document.createElement('button');
-                toggleBtn.className = 'btn-icon';
-                toggleBtn.textContent = task.completed ? 'Undo' : 'Done';
-                toggleBtn.onclick = () => toggleTask(task.id);
-                
-                const deleteBtn = document.createElement('button');
-                deleteBtn.className = 'btn-icon btn-delete';
-                deleteBtn.textContent = 'Delete';
-                deleteBtn.onclick = () => deleteTask(task.id);
-                
-                actionsDiv.appendChild(toggleBtn);
-                actionsDiv.appendChild(deleteBtn);
                 
                 li.appendChild(textSpan);
-                li.appendChild(actionsDiv);
                 todoList.appendChild(li);
             });
         }
