@@ -156,6 +156,7 @@
             transition: background-color 0.2s;
             border-radius: 8px;
             gap: 16px;
+            cursor: grab;
         }
 
         li:last-child {
@@ -164,6 +165,13 @@
 
         li:hover {
             background-color: var(--border-color);
+        }
+
+        /* Dragging State */
+        li.dragging {
+            opacity: 0.5;
+            background-color: var(--card-bg);
+            border: 1px dashed var(--primary-color);
         }
 
         /* Modern Pill Checkbox */
@@ -354,6 +362,8 @@
             tasks.forEach(task => {
                 const li = document.createElement('li');
                 li.className = task.completed ? 'completed' : '';
+                li.setAttribute('draggable', 'true');
+                li.dataset.id = task.id;
                 
                 // Checkbox HTML
                 const checkboxWrapper = document.createElement('div');
@@ -374,6 +384,43 @@
                 li.appendChild(textSpan);
                 todoList.appendChild(li);
             });
+
+            // Attach drag event listeners to the new list items
+            attachDragEvents();
+        }
+
+        // Attach Drag and Drop Event Listeners
+        function attachDragEvents() {
+            const draggables = document.querySelectorAll('li[draggable="true"]');
+            
+            draggables.forEach(draggable => {
+                draggable.addEventListener('dragstart', () => {
+                    draggable.classList.add('dragging');
+                });
+
+                draggable.addEventListener('dragend', () => {
+                    draggable.classList.remove('dragging');
+                    updateTaskOrder();
+                });
+            });
+        }
+
+        // Update task order in SAMPLE_TASKS based on DOM order
+        function updateTaskOrder() {
+            const newOrderIds = Array.from(todoList.children)
+                .filter(li => li.classList.contains('empty-message') === false)
+                .map(li => parseInt(li.dataset.id));
+
+            // Reorder SAMPLE_TASKS array to match new DOM order
+            const reorderedTasks = [];
+            newOrderIds.forEach(id => {
+                const task = SAMPLE_TASKS.find(t => t.id === id);
+                if (task) reorderedTasks.push(task);
+            });
+
+            // Update the main array
+            SAMPLE_TASKS.length = 0;
+            SAMPLE_TASKS.push(...reorderedTasks);
         }
 
         // Toggle Task Completion
@@ -391,20 +438,15 @@
 
         // Theme Toggle Logic
         function loadTheme() {
-            const savedTheme = localStorage.getItem('todo_theme');
-            if (savedTheme === 'light') {
-                document.body.classList.add('light-mode');
-                sunIcon.style.display = 'block';
-                moonIcon.style.display = 'none';
-            } else {
-                sunIcon.style.display = 'none';
-                moonIcon.style.display = 'block';
-            }
+            // Removed localStorage dependency
+            // Default to dark mode
+            sunIcon.style.display = 'none';
+            moonIcon.style.display = 'block';
         }
 
         themeToggle.addEventListener('click', () => {
             const isLight = document.body.classList.toggle('light-mode');
-            localStorage.setItem('todo_theme', isLight ? 'light' : 'dark');
+            // Removed localStorage dependency
             
             if (isLight) {
                 sunIcon.style.display = 'block';
@@ -420,6 +462,35 @@
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
+        }
+
+        // Drag Over Event for the List Container
+        todoList.addEventListener('dragover', (e) => {
+            e.preventDefault(); // Necessary to allow dropping
+            const afterElement = getDragAfterElement(todoList, e.clientY);
+            const draggable = document.querySelector('.dragging');
+            
+            if (afterElement == null) {
+                todoList.appendChild(draggable);
+            } else {
+                todoList.insertBefore(draggable, afterElement);
+            }
+        });
+
+        // Helper to determine where to drop the element
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('li:not(.dragging):not(.empty-message)')];
+
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
         }
     </script>
 </body>
