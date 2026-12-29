@@ -237,6 +237,31 @@
             word-break: break-word;
         }
 
+        .delete-button {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .delete-button:hover {
+            background-color: rgba(239, 68, 68, 0.12);
+            color: #ef4444;
+        }
+
+        .delete-button svg {
+            width: 18px;
+            height: 18px;
+            pointer-events: none;
+        }
+
         /* Completed State */
         li.completed .task-content {
             text-decoration: line-through;
@@ -346,6 +371,20 @@
             renderTasks(SAMPLE_TASKS);
         }
 
+        function getTaskIdFromElement(element) {
+            const taskItem = element.closest('li[data-task-id]');
+            return taskItem ? Number(taskItem.dataset.taskId) : NaN;
+        }
+
+        function deleteTask(taskId) {
+            const taskIndex = SAMPLE_TASKS.findIndex(task => task.id === taskId);
+
+            if (taskIndex > -1) {
+                SAMPLE_TASKS.splice(taskIndex, 1);
+                renderTasks(SAMPLE_TASKS);
+            }
+        }
+
         // Render tasks to the DOM
         function renderTasks(tasks) {
             todoList.innerHTML = '';
@@ -363,14 +402,14 @@
                 const li = document.createElement('li');
                 li.className = task.completed ? 'completed' : '';
                 li.setAttribute('draggable', 'true');
-                li.dataset.id = task.id;
+                li.dataset.taskId = task.id;
                 
                 // Checkbox HTML
                 const checkboxWrapper = document.createElement('div');
                 checkboxWrapper.className = 'checkbox-wrapper';
                 checkboxWrapper.innerHTML = `
-                    <input type="checkbox" id="task-${task.id}" ${task.completed ? 'checked' : ''}>
-                    <label for="task-${task.id}" class="custom-checkbox">
+                    <input type="checkbox" ${task.completed ? 'checked' : ''}>
+                    <label class="custom-checkbox">
                         <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
                     </label>
                 `;
@@ -380,8 +419,24 @@
                 textSpan.className = 'task-content';
                 textSpan.textContent = task.text;
 
+                const deleteButton = document.createElement('button');
+                deleteButton.type = 'button';
+                deleteButton.className = 'delete-button';
+                deleteButton.setAttribute('aria-label', `Delete ${task.text}`);
+                deleteButton.dataset.taskId = task.id;
+                deleteButton.innerHTML = `
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 6h18"></path>
+                        <path d="M8 6V4h8v2"></path>
+                        <path d="M19 6l-1 14H6L5 6"></path>
+                        <path d="M10 11v6"></path>
+                        <path d="M14 11v6"></path>
+                    </svg>
+                `;
+
                 li.appendChild(checkboxWrapper);
                 li.appendChild(textSpan);
+                li.appendChild(deleteButton);
                 todoList.appendChild(li);
             });
 
@@ -394,11 +449,18 @@
             const draggables = document.querySelectorAll('li[draggable="true"]');
             
             draggables.forEach(draggable => {
-                draggable.addEventListener('dragstart', () => {
+                draggable.addEventListener('dragstart', (e) => {
+                    if (e.target.closest('.delete-button') || e.target.closest('.checkbox-wrapper')) {
+                        e.preventDefault();
+                        return;
+                    }
+
                     draggable.classList.add('dragging');
                 });
 
                 draggable.addEventListener('dragend', () => {
+                    if (!draggable.classList.contains('dragging')) return;
+
                     draggable.classList.remove('dragging');
                     updateTaskOrder();
                 });
@@ -409,7 +471,8 @@
         function updateTaskOrder() {
             const newOrderIds = Array.from(todoList.children)
                 .filter(li => li.classList.contains('empty-message') === false)
-                .map(li => parseInt(li.dataset.id));
+                .map(li => Number(li.dataset.taskId))
+                .filter(id => !Number.isNaN(id));
 
             // Reorder SAMPLE_TASKS array to match new DOM order
             const reorderedTasks = [];
@@ -426,7 +489,7 @@
         // Toggle Task Completion
         todoList.addEventListener('change', (e) => {
             if (e.target.type === 'checkbox') {
-                const id = parseInt(e.target.id.replace('task-', ''));
+                const id = getTaskIdFromElement(e.target);
                 const taskIndex = SAMPLE_TASKS.findIndex(t => t.id === id);
                 
                 if (taskIndex > -1) {
@@ -434,6 +497,18 @@
                     renderTasks(SAMPLE_TASKS);
                 }
             }
+        });
+
+        todoList.addEventListener('click', (e) => {
+            const deleteButton = e.target.closest('.delete-button');
+
+            if (!deleteButton) return;
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            const id = getTaskIdFromElement(deleteButton);
+            deleteTask(id);
         });
 
         // Theme Toggle Logic
@@ -470,6 +545,8 @@
             const afterElement = getDragAfterElement(todoList, e.clientY);
             const draggable = document.querySelector('.dragging');
             
+            if (!draggable) return;
+
             if (afterElement == null) {
                 todoList.appendChild(draggable);
             } else {
